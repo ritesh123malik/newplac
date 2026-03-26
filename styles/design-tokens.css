@@ -1,35 +1,33 @@
 :root {
     /* === BACKGROUNDS === */
-    --bg-base: #080C16;
-    /* page background */
-    --bg-surface: #0C1220;
-    /* cards, panels */
+    --bg-base: #060910;
+    /* pure deep space */
+    --bg-surface: #0B101B;
+    /* subtle surface */
     --bg-elevated: #111827;
-    /* dropdowns, modals */
+    /* panels */
     --bg-overlay: #1A2235;
-    /* hover states */
+    /* interaction layer */
     --bg-muted: #1E2D45;
-    /* muted surfaces */
 
     /* === BRAND COLORS === */
-    --brand-primary: #6366F1;
-    /* indigo — main CTA, links */
-    --brand-secondary: #8B5CF6;
-    /* violet — gradients */
-    --brand-tertiary: #06B6D4;
-    /* cyan — accents */
+    --brand-primary: #818CF8;
+    /* Soft Indigo — Better for Dark mode */
+    --brand-secondary: #A78BFA;
+    /* Modern Violet */
+    --brand-tertiary: #22D3EE;
+    /* Electric Cyan */
     --brand-success: #10B981;
-    /* emerald — good CGPA, success */
-    --brand-warning: #F59E0B;
-    /* amber — streaks, achievements */
-    --brand-danger: #EF4444;
-    /* red — alerts, low CGPA */
-    --brand-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #06B6D4 100%);
+    --brand-warning: #FBBF24;
+    /* Vibrant Amber */
+    --brand-danger: #F43F5E;
+    /* Rose Red */
+    --brand-gradient: linear-gradient(135deg, #818CF8 0%, #A78BFA 50%, #22D3EE 100%);
 
     /* === RGB VALUES FOR TRANSPARENCY === */
-    --bg-base-rgb: 8, 12, 22;
-    --bg-surface-rgb: 12, 18, 32;
-    --bg-card-rgb: 12, 18, 32;
+    --bg-base-rgb: 6, 9, 16;
+    --bg-surface-rgb: 11, 16, 27;
+    --bg-card-rgb: 17, 24, 39;
 
     /* === TEXT === */
     --text-primary: #F1F5F9;
@@ -73,9 +71,9 @@
     --radius-pill: 9999px;
 
     /* === TYPOGRAPHY === */
-    --font-display: 'Syne', 'Space Grotesk', sans-serif;
-    --font-body: 'DM Sans', 'Inter', sans-serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    --font-display: var(--font-outfit), 'Space Grotesk', sans-serif;
+    --font-body: var(--font-inter), sans-serif;
+    --font-mono: var(--font-mono), 'Fira Code', monospace;
 
     /* === TRANSITIONS === */
     --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);

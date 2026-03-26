@@ -1,22 +1,22 @@
 // app/layout.tsx
 import type { Metadata } from 'next';
-import { Syne, DM_Sans, JetBrains_Mono } from 'next/font/google';
+import { Outfit, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Layout } from '@/components/layout/Layout';
 import AIFloatingButton from '@/components/ai/AIFloatingButton';
 import { Toaster } from 'sonner';
 
-const syne = Syne({
+const outfit = Outfit({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-syne',
+  weight: ['400', '700', '900'],
+  variable: '--font-outfit',
   display: 'swap',
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-dm-sans',
+  weight: ['400', '700'],
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -43,18 +43,18 @@ import { ThemeProvider } from '@/components/theme-provider';
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${syne.variable} ${dmSans.variable} ${jetbrainsMono.variable} font-body antialiased bg-bg-base text-text-primary selection:bg-brand-primary selection:text-white`}>
+      <body className={`${outfit.variable} ${inter.variable} ${jetbrainsMono.variable} font-body antialiased bg-bg-base text-text-primary selection:bg-brand-primary selection:text-white`}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
-          forcedTheme="dark"
+          defaultTheme="system"
+          enableSystem
           disableTransitionOnChange
         >
           <Layout>
             {children}
           </Layout>
           <AIFloatingButton />
-          <Toaster position="top-right" theme="dark" closeButton richColors />
+          <Toaster position="top-right" closeButton richColors />
         </ThemeProvider>
       </body>
     </html>

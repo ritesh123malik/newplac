@@ -8,14 +8,33 @@ import Editor from '@monaco-editor/react';
 
 interface CodingSectionProps {
     question: any;
+    totalQuestions?: number;
+    currentIndex?: number;
+    onNext?: () => void;
+    onPrev?: () => void;
     onRun?: (code: string) => void;
     onSubmit?: (code: string) => void;
 }
 
-export default function CodingSection({ question, onRun, onSubmit }: CodingSectionProps) {
-    const [code, setCode] = useState(question?.starter_codes?.cpp || '// Write your code here...');
+export default function CodingSection({ 
+    question, 
+    totalQuestions = 1, 
+    currentIndex = 0, 
+    onNext, 
+    onPrev, 
+    onRun, 
+    onSubmit 
+}: CodingSectionProps) {
     const [language, setLanguage] = useState('cpp');
+    const [code, setCode] = useState(question?.starter_codes?.[language] || '// Write your code here...');
     const [isRunning, setIsRunning] = useState(false);
+
+    // Sync code when question or language changes
+    React.useEffect(() => {
+        if (question?.starter_codes?.[language]) {
+            setCode(question.starter_codes[language]);
+        }
+    }, [question?.id, language]);
 
     return (
         <div className="flex flex-col h-[calc(100vh-200px)] lg:flex-row gap-6">
@@ -68,12 +87,37 @@ export default function CodingSection({ question, onRun, onSubmit }: CodingSecti
                             </button>
                             <button
                                 onClick={() => onSubmit?.(code)}
-                                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-xl text-[10px] font-black uppercase tracking-widest text-white transition-all shadow-lg shadow-blue-500/20"
+                                className="flex items-center gap-2 px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded-xl text-[10px] font-black uppercase tracking-widest text-white transition-all shadow-lg shadow-blue-500/20 active:scale-95"
                             >
                                 <Send size={14} /> Commit_Logic
                             </button>
                         </div>
                     </div>
+
+                    {/* Question Navigator (Inside Editor for Space Efficiency) */}
+                    {totalQuestions > 1 && (
+                        <div className="px-6 py-2 bg-black/40 border-b border-white/5 flex items-center justify-between">
+                            <div className="text-[9px] font-black uppercase tracking-widest text-gray-500">
+                                Problem <span className="text-blue-400">{currentIndex + 1}</span> of {totalQuestions}
+                            </div>
+                            <div className="flex gap-2">
+                                <button 
+                                    onClick={onPrev} 
+                                    disabled={currentIndex === 0}
+                                    className="p-1 px-3 bg-white/5 rounded border border-white/5 disabled:opacity-20 text-[10px] uppercase font-black"
+                                >
+                                    Prev
+                                </button>
+                                <button 
+                                    onClick={onNext} 
+                                    disabled={currentIndex === totalQuestions - 1}
+                                    className="p-1 px-3 bg-white/5 rounded border border-white/5 disabled:opacity-20 text-[10px] uppercase font-black"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Monaco Editor */}
                     <div className="flex-1 min-h-[400px]">

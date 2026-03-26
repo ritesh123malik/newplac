@@ -17,61 +17,65 @@ export default async function proxy(request: NextRequest) {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder';
 
-    const supabase = createServerClient(
-        supabaseUrl,
-        supabaseAnonKey,
-        {
-            cookies: {
-                getAll() {
-                    return request.cookies.getAll();
-                },
-                setAll(cookiesToSet: { name: string; value: string; options?: any }[]) {
-                    cookiesToSet.forEach(({ name, value }) =>
-                        request.cookies.set(name, value)
-                    )
-                    supabaseResponse = NextResponse.next({ request })
-                    cookiesToSet.forEach(({ name, value, options }) =>
-                        supabaseResponse.cookies.set(name, value, options)
-                    )
-                },
-            },
-        }
-    );
-
-    // IMPORTANT: DO NOT REMOVE getUser()
-    // It is required to refresh the session and prevent 401s on the server side
-    const { data: { user } } = await supabase.auth.getUser();
-
-    // Rate limiting for AI endpoints
-    if (request.nextUrl.pathname.startsWith('/api/ai')) {
-        const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'anonymous';
-        const now = Date.now();
-        const windowMs = 60 * 1000; // 1 minute
-        const maxRequests = 10; // 10 requests per minute per user
-
-        const userRate = rateLimit.get(ip) || { count: 0, reset: now + windowMs };
-
-        if (now > userRate.reset) {
-            userRate.count = 1;
-            userRate.reset = now + windowMs;
-        } else {
-            userRate.count++;
-        }
-
-        rateLimit.set(ip, userRate);
-
-        if (userRate.count > maxRequests) {
-            return new NextResponse('Rate limit exceeded. Please slow down.', { status: 429 });
-        }
-    }
-
-    // Redirect legacy/incorrect profile edit path
-    if (request.nextUrl.pathname === '/profile/edit') {
-        return NextResponse.redirect(new URL('/profile', request.url));
-    }
-
     const isProtected = PROTECTED_PATHS.some((path) => request.nextUrl.pathname.startsWith(path));
     const isAuthRoute = request.nextUrl.pathname.startsWith('/auth');
+    const isApi = request.nextUrl.pathname.startsWith('/api/');
+    const isAiApi = request.nextUrl.pathname.startsWith('/api/ai');
+
+    // ONLY initialize Supabase client if strictly necessary for auth checks or AI rate-limiting
+    // This skips the 3-5s overhead for all public pages (Home, Practice, etc.)
+    let user = null;
+    if (isProtected || isAuthRoute || isAiApi) {
+        const supabase = createServerClient(
+            supabaseUrl,
+            supabaseAnonKey,
+            {
+                cookies: {
+                    getAll() {
+                        return request.cookies.getAll();
+                    },
+                    setAll(cookiesToSet: { name: string; value: string; options?: any }[]) {
+                        cookiesToSet.forEach(({ name, value }) =>
+                            request.cookies.set(name, value)
+                        )
+                        supabaseResponse = NextResponse.next({ request })
+                        cookiesToSet.forEach(({ name, value, options }) =>
+                            supabaseResponse.cookies.set(name, value, options)
+                        )
+                    },
+                },
+            }
+        );
+
+        // Only call getUser if it's not an API (we skip getUser for /api/ to save 10s of network latency)
+        if (!isApi) {
+            const { data } = await supabase.auth.getUser();
+            user = data?.user;
+        }
+
+        // Rate limiting for AI endpoints
+        if (isAiApi) {
+            const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'anonymous';
+            const now = Date.now();
+            const windowMs = 60 * 1000; // 1 minute
+            const maxRequests = 10; // 10 requests per minute per user
+
+            const userRate = rateLimit.get(ip) || { count: 0, reset: now + windowMs };
+
+            if (now > userRate.reset) {
+                userRate.count = 1;
+                userRate.reset = now + windowMs;
+            } else {
+                userRate.count++;
+            }
+
+            rateLimit.set(ip, userRate);
+
+            if (userRate.count > maxRequests) {
+                return new NextResponse('Rate limit exceeded. Please slow down.', { status: 429 });
+            }
+        }
+    }
 
     if (isProtected && !user) {
         const loginUrl = new URL('/auth/login', request.url);

@@ -20,8 +20,13 @@ export function Header() {
     useScrollHeader();
     const router = useRouter();
     const { headerScrolled, setMobileMenuOpen, setSearchOpen } = useUIStore();
+    const [isMounted, setIsMounted] = useState(false);
     const [user, setUser] = useState<{ id: string; name: string; avatarUrl?: string; xp: number; streak: number; cgpa: number } | null>(null);
     const [isNotifOpen, setIsNotifOpen] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -73,7 +78,7 @@ export function Header() {
             <div className="h-[3px] w-full bg-bg-muted overflow-hidden">
                 <motion.div
                     initial={{ width: 0 }}
-                    animate={{ width: `${readinessPercentage}%` }}
+                    animate={{ width: isMounted ? `${readinessPercentage}%` : 0 }}
                     transition={{ delay: 0.5, duration: 0.8, ease: [0.34, 1.56, 0.64, 1] }}
                     className="h-full bg-brand-gradient"
                 />
@@ -136,77 +141,81 @@ export function Header() {
                         <Search size={20} />
                     </button>
 
-                    {user ? (
-                        <div className="flex items-center gap-3">
-                            <div className="hidden sm:flex items-center gap-3 pr-2 border-r border-border-default">
-                                <StreakWidget streak={user.streak} />
-                                <CGPAChip cgpa={user.cgpa} />
-                            </div>
-                            <NotificationBell onClick={() => setIsNotifOpen(true)} />
-                            <NotificationCenter isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
+                    <div className="flex items-center gap-2 sm:gap-4">
+                        <ThemeToggle />
+                        
+                        {user ? (
+                            <div className="flex items-center gap-3">
+                                <div className="hidden sm:flex items-center gap-3 pr-2 border-r border-border-default">
+                                    <StreakWidget streak={user.streak} />
+                                    <CGPAChip cgpa={user.cgpa} />
+                                </div>
+                                <NotificationBell onClick={() => setIsNotifOpen(true)} />
+                                <NotificationCenter isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
 
-                            {/* User Menu */}
-                            <div className="relative group/user">
-                                <button className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-bg-overlay transition-all">
-                                    <div className="w-8 h-8 rounded-full bg-brand-gradient p-[1px]">
-                                        <div className="w-full h-full rounded-full bg-bg-base flex items-center justify-center overflow-hidden">
-                                            <User size={16} className="text-brand-primary" />
+                                {/* User Menu */}
+                                <div className="relative group/user">
+                                    <button className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-bg-overlay transition-all text-[var(--text-primary)]">
+                                        <div className="w-8 h-8 rounded-full bg-brand-gradient p-[1px]">
+                                            <div className="w-full h-full rounded-full bg-bg-base flex items-center justify-center overflow-hidden">
+                                                <User size={16} className="text-brand-primary" />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <ChevronDown size={14} className="text-text-muted transition-transform group-hover/user:rotate-180" />
-                                </button>
+                                        <ChevronDown size={14} className="text-text-muted transition-transform group-hover/user:rotate-180" />
+                                    </button>
 
-                                {/* User Dropdown */}
-                                <div className="absolute top-full right-0 pt-2 w-56 opacity-0 translate-y-2 pointer-events-none group-hover/user:opacity-100 group-hover/user:translate-y-0 group-hover/user:pointer-events-auto transition-all duration-200">
-                                    <div className="glass-card p-2 bg-bg-elevated/95 backdrop-blur-2xl">
-                                        <div className="p-3 border-b border-border-subtle mb-1">
-                                            <p className="font-bold text-sm text-text-primary capitalize">{user.name}</p>
-                                            <p className="text-[10px] text-text-muted">LNMIIT Student • {user.xp} XP</p>
+                                    {/* User Dropdown */}
+                                    <div className="absolute top-full right-0 pt-2 w-56 opacity-0 translate-y-2 pointer-events-none group-hover/user:opacity-100 group-hover/user:translate-y-0 group-hover/user:pointer-events-auto transition-all duration-200 z-50">
+                                        <div className="glass-card p-2 bg-bg-elevated/95 backdrop-blur-2xl">
+                                            <div className="p-3 border-b border-border-subtle mb-1">
+                                                <p className="font-bold text-sm text-text-primary capitalize">{user.name}</p>
+                                                <p className="text-[10px] text-text-muted">LNMIIT Student • {user.xp} XP</p>
+                                            </div>
+                                            <Link href="/profile" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all">
+                                                <User size={16} /> My Profile
+                                            </Link>
+                                            <Link href="/dashboard" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all">
+                                                <LayoutDashboard size={16} /> My Dashboard
+                                            </Link>
+                                            <Link href="/leaderboard" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all">
+                                                <Trophy size={16} /> Leaderboard
+                                            </Link>
+                                            <Link href="/settings" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all">
+                                                <Settings size={16} /> Settings
+                                            </Link>
+                                            <button
+                                                onClick={() => {
+                                                    navigator.clipboard.writeText('intelplacement0@gmail.com');
+                                                    toast.success('Support email copied! Opening mailer...');
+                                                    window.location.href = 'mailto:intelplacement0@gmail.com?subject=Feedback';
+                                                }}
+                                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all text-left"
+                                            >
+                                                <MessageSquare size={16} /> Send Feedback
+                                            </button>
+                                            <div className="h-[1px] bg-border-subtle my-1" />
+                                            <button
+                                                onClick={handleSignOut}
+                                                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-brand-danger/10 text-sm text-brand-danger transition-all"
+                                            >
+                                                <LogOut size={16} /> Sign Out
+                                            </button>
                                         </div>
-                                        <Link href="/profile" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all">
-                                            <User size={16} /> My Profile
-                                        </Link>
-                                        <Link href="/dashboard" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all">
-                                            <LayoutDashboard size={16} /> My Dashboard
-                                        </Link>
-                                        <Link href="/leaderboard" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all">
-                                            <Trophy size={16} /> Leaderboard
-                                        </Link>
-                                        <Link href="/settings" className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all">
-                                            <Settings size={16} /> Settings
-                                        </Link>
-                                        <button
-                                            onClick={() => {
-                                                navigator.clipboard.writeText('intelplacement0@gmail.com');
-                                                toast.success('Support email copied! Opening mailer...');
-                                                window.location.href = 'mailto:intelplacement0@gmail.com?subject=Feedback';
-                                            }}
-                                            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-bg-overlay text-sm text-text-secondary hover:text-text-primary transition-all text-left"
-                                        >
-                                            <MessageSquare size={16} /> Send Feedback
-                                        </button>
-                                        <div className="h-[1px] bg-border-subtle my-1" />
-                                        <button
-                                            onClick={handleSignOut}
-                                            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-brand-danger/10 text-sm text-brand-danger transition-all"
-                                        >
-                                            <LogOut size={16} /> Sign Out
-                                        </button>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    ) : (
-                        <div className="flex items-center gap-4">
-                            <Link href="/auth/login" className="hidden sm:block text-sm font-semibold text-text-secondary hover:text-text-primary">Sign In</Link>
-                            <Link href="/auth/signup" className="text-[11px] sm:text-sm font-bold text-white bg-brand-primary px-3 sm:px-4 py-2 rounded-xl shadow-lg shadow-brand-primary/20 hover:scale-105 transition-all">Get Started</Link>
-                        </div>
-                    )}
+                        ) : (
+                            <div className="flex items-center gap-4">
+                                <Link href="/auth/login" className="hidden sm:block text-sm font-semibold text-text-secondary hover:text-text-primary">Sign In</Link>
+                                <Link href="/auth/signup" className="text-[11px] sm:text-sm font-bold text-white bg-brand-primary px-3 sm:px-4 py-2 rounded-xl shadow-lg shadow-brand-primary/20 hover:scale-105 transition-all">Get Started</Link>
+                            </div>
+                        )}
 
-                    {/* Mobile Menu Toggle */}
-                    <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden text-text-secondary p-1 ml-1 sm:ml-2">
-                        <Menu size={22} />
-                    </button>
+                        {/* Mobile Menu Toggle */}
+                        <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden text-text-secondary p-1">
+                            <Menu size={22} />
+                        </button>
+                    </div>
                 </div>
             </div>
         </header>

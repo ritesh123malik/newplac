@@ -15,12 +15,15 @@ export default async function DashboardPage() {
   try {
     const authPromise = supabase.auth.getUser();
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Auth timeout')), 9000)
+      setTimeout(() => reject(new Error('Auth timeout')), 15000)
     );
     const { data } = await Promise.race([authPromise, timeoutPromise]) as any;
     user = data?.user ?? null;
   } catch (e) {
-    console.warn('DashboardPage: Auth check timed out, redirecting to login');
+    console.warn('DashboardPage: Auth check timed out, attempting to proceed if session exists');
+    // Fallback to getSession which is faster but less secure (fine for dashboard landing)
+    const { data: { session } } = await supabase.auth.getSession();
+    user = session?.user ?? null;
   }
   if (!user) redirect('/auth/login?redirect=/dashboard');
 

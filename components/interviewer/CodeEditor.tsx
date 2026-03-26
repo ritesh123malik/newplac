@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { Play, Terminal as TerminalIcon, Loader2 } from 'lucide-react';
 
-const LANGUAGES = ['python', 'javascript', 'cpp', 'java', 'csharp'];
+const LANGUAGES = ['python', 'javascript', 'cpp', 'java', 'csharp', 'go', 'rust', 'typescript'];
 
 const STARTER_CODE: Record<string, string> = {
     python: '# Write your solution here\ndef solution():\n    pass',
@@ -12,6 +12,9 @@ const STARTER_CODE: Record<string, string> = {
     cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    return 0;\n}',
     java: 'public class Solution {\n    public static void main(String[] args) {\n    }\n}',
     csharp: 'using System;\nclass Solution {\n    static void Main() {\n    }\n}',
+    go: 'package main\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello, World!")\n}',
+    rust: 'fn main() {\n    println!("Hello, World!");\n}',
+    typescript: '// TypeScript Solution\nfunction solution(): void {\n    \n}',
 };
 
 interface CodeEditorProps {

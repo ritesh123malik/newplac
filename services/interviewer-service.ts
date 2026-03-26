@@ -11,7 +11,17 @@ const OPENING_QUESTIONS: Record<string, string> = {
 };
 
 export async function generateOpeningQuestion(type: string): Promise<string> {
-    return OPENING_QUESTIONS[type] || 'Welcome! Could you please introduce yourself and tell me about your background?';
+    const prompt = `Generate a high-quality, professional opening interview question for a ${type} interview at a top-tier tech company. 
+    The question should be foundational but thought-provoking. 
+    Return ONLY the question text.`;
+    
+    try {
+        const question = await generateWithGroq(prompt, 'You are a Senior Technical Interviewer.', MODELS.LLAMA_3_3_70B, { temperature: 0.7 });
+        return question.trim();
+    } catch (error) {
+        console.error('Error generating opening question:', error);
+        return OPENING_QUESTIONS[type] || 'Welcome! Could you please introduce yourself and tell me about your background?';
+    }
 }
 
 // ── 1. START SESSION ──────────────────────────────────────────
@@ -179,8 +189,8 @@ function buildEvaluationPrompt(
     const hasCode = !!codeSnippet?.trim();
 
     return JSON.stringify({
-        role: 'Senior Technical Interviewer at a FAANG Company',
-        persona: 'You are an exacting but fair interviewer with 15+ years of experience. You evaluate BOTH verbal explanations and code quality with equal rigour.',
+        role: 'Senior Technical Interviewer at a FAANG Company (Google, Meta, Amazon)',
+        persona: 'You are an exacting, sophisticated, yet professional interviewer. You look for deep understanding, not just memorized answers. You probe for edge cases, performance trade-offs, and clean architectural thinking.',
         context: {
             interview_type: type,
             question,

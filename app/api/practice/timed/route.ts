@@ -25,43 +25,21 @@ export async function POST(req: NextRequest) {
 
         const questionIds = questions.map((q: any) => q.id);
 
-        // 2. Create a temporary template or use a generic one
-        // For simplicity, we find or create a generic DSA template
-        let { data: template } = await supabaseAdmin
+        // 2. Create a unique template for this session to avoid race conditions
+        const { data: template, error: tError } = await supabaseAdmin
             .from('oa_templates')
-            .select('id')
-            .eq('title', 'Dynamic DSA Test')
+            .insert({
+                title: `Timed DSA: ${topicId} (${new Date().toLocaleDateString()})`,
+                company_name: 'Practice Mode',
+                duration_minutes: duration,
+                question_ids: [], 
+                coding_question_ids: questionIds,
+                difficulty: difficulty.toLowerCase()
+            })
+            .select()
             .single();
-
-        if (!template) {
-            const { data: newTemplate, error: tError } = await supabaseAdmin
-                .from('oa_templates')
-                .insert({
-                    title: 'Dynamic DSA Test',
-                    company_name: 'PlacementIntel',
-                    duration_minutes: duration,
-                    question_ids: [], // No aptitude for pure DSA test
-                    coding_question_ids: questionIds,
-                    difficulty: difficulty.toLowerCase()
-                })
-                .select()
-                .single();
-            
-            if (tError) throw tError;
-            template = newTemplate;
-        } else {
-            // Update the template's question IDs for this specific attempt 
-            // OR (Preferred) modify startOAAttempt to accept temporary question overrides.
-            // For this implementation, we'll update it (simple for prototype)
-            await supabaseAdmin
-                .from('oa_templates')
-                .update({ 
-                    coding_question_ids: questionIds,
-                    duration_minutes: duration,
-                    difficulty: difficulty.toLowerCase()
-                })
-                .eq('id', template.id);
-        }
+        
+        if (tError) throw tError;
 
         // 3. Start the attempt
         if (!template) {

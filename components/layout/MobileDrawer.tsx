@@ -4,7 +4,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUIStore } from '@/lib/store/ui-store';
 import Link from 'next/link';
-import { X, Search, User, LayoutDashboard, Trophy, Settings, LogOut, Building2, Brain, FileText, MessagesSquare, GraduationCap } from 'lucide-react';
+import { X, Search, User, LayoutDashboard, Trophy, Settings, LogOut, Building2, Brain, FileText, MessagesSquare, GraduationCap, Swords, Terminal } from 'lucide-react';
 import { StreakWidget } from '../widgets/StreakWidget';
 import { CGPAChip } from '../widgets/CGPAChip';
 
@@ -13,10 +13,12 @@ export function MobileDrawer() {
 
     const NAV_LINKS = [
         { title: 'Topicwise Practice', icon: <Brain size={18} />, href: '/practice' },
+        { title: 'Code Arena (Duel)', icon: <Swords size={18} />, href: '/code-arena' },
         { title: 'AI Roadmaps', icon: <GraduationCap size={18} />, href: '/roadmap' },
         { title: 'Companies', icon: <Building2 size={18} />, href: '/companies' },
-        { title: 'Reviews', icon: <MessagesSquare size={18} />, href: '/review' },
+        { title: 'Reviews', icon: <MessagesSquare size={18} />, href: '/experiences' },
         { title: 'Resume', icon: <FileText size={18} />, href: '/resume' },
+        { title: 'Code Vault', icon: <Terminal size={18} />, href: '/code-vault' },
         { title: 'Dashboard', icon: <LayoutDashboard size={18} />, href: '/dashboard' },
     ];
 

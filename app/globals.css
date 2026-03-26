@@ -11,7 +11,7 @@
   }
 
   h1 {
-    @apply text-2xl md:text-3xl lg:text-4xl font-black tracking-tight font-display text-[var(--text-primary)];
+    @apply text-3xl md:text-4xl lg:text-5xl font-black tracking-tight font-display text-[var(--text-primary)] leading-[1.1];
   }
 
   h2 {
@@ -29,7 +29,8 @@
   }
 
   p {
-    @apply text-sm md:text-base text-[var(--text-secondary)] leading-relaxed;
+    @apply text-sm md:text-base text-[var(--text-secondary)] leading-relaxed tracking-normal;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 

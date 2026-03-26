@@ -52,13 +52,16 @@ export default function OASession() {
                     setAptQuestions(data.aptitudeQuestions || [
                         { id: 'apt-1', question: "What is 25% of 25% of 400?", options: ["25", "100", "50", "12.5"], correct_option: "A", category: "Quantitative", explanation: "Calculated as 0.25 * 0.25 * 400 = 25.", difficulty: "easy" }
                     ]);
-                    setCodingQuestions(data.codingQuestions || [
-                        { id: 'cod-1', title: "Two Sum", problem_statement: "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.", starter_codes: { cpp: "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        \n    }\n};" } }
-                    ]);
+                    setCodingQuestions(data.codingQuestions || []);
 
                     const duration = (data.attempt.oa_templates?.duration_minutes || 60) * 60;
                     setTotalTime(duration);
                     setTimeRemaining(duration);
+
+                    // Auto-switch to coding if no aptitude questions
+                    if (!data.aptitudeQuestions || data.aptitudeQuestions.length === 0) {
+                        setActiveSection('coding');
+                    }
                 }
             } catch (e) {
                 console.error(e);
@@ -132,17 +135,19 @@ export default function OASession() {
             {/* Section Switcher */}
             <div className="bg-white/5 border-b border-white/10">
                 <div className="max-w-7xl mx-auto px-6 flex items-center gap-8">
-                    <button
-                        onClick={() => { setActiveSection('aptitude'); setCurrentIdx(0); }}
-                        className={`py-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeSection === 'aptitude' ? 'text-blue-400 border-b-2 border-blue-500' : 'text-gray-500 hover:text-white'}`}
-                    >
-                        <Brain size={14} /> Section_1: Aptitude
-                    </button>
+                    {aptQuestions.length > 0 && (
+                        <button
+                            onClick={() => { setActiveSection('aptitude'); setCurrentIdx(0); }}
+                            className={`py-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeSection === 'aptitude' ? 'text-blue-400 border-b-2 border-blue-500' : 'text-gray-500 hover:text-white'}`}
+                        >
+                            <Brain size={14} /> Section_1: Aptitude
+                        </button>
+                    )}
                     <button
                         onClick={() => { setActiveSection('coding'); setCurrentIdx(0); }}
                         className={`py-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest transition-all ${activeSection === 'coding' ? 'text-blue-400 border-b-2 border-blue-500' : 'text-gray-500 hover:text-white'}`}
                     >
-                        <Code2 size={14} /> Section_2: Coding
+                        <Code2 size={14} /> Section_{aptQuestions.length > 0 ? '2' : '1'}: Coding
                     </button>
                     <div className="flex-1" />
                     <button
@@ -198,6 +203,10 @@ export default function OASession() {
                         >
                             <CodingSection
                                 question={codingQuestions[currentIdx]}
+                                totalQuestions={codingQuestions.length}
+                                currentIndex={currentIdx}
+                                onNext={() => setCurrentIdx(prev => Math.min(codingQuestions.length - 1, prev + 1))}
+                                onPrev={() => setCurrentIdx(prev => Math.max(0, prev - 1))}
                                 onSubmit={(code) => setCodingCodes(prev => ({ ...prev, [codingQuestions[currentIdx].id]: code }))}
                             />
                         </motion.div>

@@ -17,12 +17,13 @@ import {
     MessagesSquare,
     TrendingUp,
     Scale,
-    History,
+    History as HistoryIcon,
     Calculator,
     Library,
-    Info,
     Trophy,
-    ChevronDown
+    ChevronDown,
+    Swords,
+    Zap
 } from 'lucide-react';
 
 const MENU_ITEMS = [
@@ -37,6 +38,19 @@ const MENU_ITEMS = [
                     { title: 'Daily Challenge', desc: 'Solve one DSA problem daily & earn XP', href: '/daily-challenge', icon: <Target size={16} />, badge: 'HOT' },
                     { title: 'Question Sheets', desc: 'SDE Sheets (Striver, Blind75, etc)', href: '/sheets', icon: <Library size={16} />, badge: 'NEW' },
                     { title: 'Resume Tips', desc: 'ATS optimization, project framing tips', href: '/resume', icon: <FileText size={16} /> }
+                ]
+            }
+        ]
+    },
+    {
+        title: 'Compete',
+        icon: <Swords size={14} />,
+        columns: [
+            {
+                items: [
+                    { title: 'Code Arena', desc: '1v1 high-stakes coding duels', href: '/code-arena', icon: <Swords size={16} />, badge: 'LIVE' },
+                    { title: 'Global Leaderboard', desc: 'XP-based student rankings', href: '/leaderboard', icon: <Trophy size={16} />, badge: 'HOT' },
+                    { title: 'Contest Calendar', desc: 'Global coding contest schedule', href: '/dashboard#contests', icon: <HistoryIcon size={16} /> }
                 ]
             }
         ]
@@ -61,7 +75,7 @@ const MENU_ITEMS = [
             {
                 items: [
                     { title: 'My Dashboard', desc: 'Your full progress overview', href: '/dashboard', icon: <Layout size={16} /> },
-                    { title: 'Contest Calendar', desc: 'Global coding contest schedule', href: '/dashboard#contests', icon: <Trophy size={16} />, badge: 'LIVE' },
+                    { title: 'Contest Calendar', desc: 'Global coding contest schedule', href: '/dashboard#contests', icon: <HistoryIcon size={16} />, badge: 'LIVE' },
                 ]
             }
         ]
@@ -73,8 +87,22 @@ const MENU_ITEMS = [
             {
                 items: [
                     { title: 'Interview Reviews', desc: 'Read/write interview experiences', href: '/experiences', icon: <MessagesSquare size={16} /> },
-                    { title: 'Topic Heatmap', desc: 'Visual strength & weakness analysis', href: '/heatmap', icon: <TrendingUp size={16} />, badge: 'NEW' },
-                    { title: 'Leaderboard', desc: 'XP-based student rankings', href: '/leaderboard', icon: <Trophy size={16} />, badge: 'HOT' }
+                    { title: 'Topic Heatmap', desc: 'Visual strength & weakness analysis', href: '/heatmap', icon: <TrendingUp size={16} />, badge: 'NEW' }
+                ]
+            }
+        ]
+    },
+    {
+        title: 'Fests',
+        icon: <Zap size={14} />,
+        columns: [
+            {
+                items: [
+                    { title: 'The Codefest', desc: 'Elite CP & DSA preparation hub', href: '/codefest', icon: <Terminal size={16} />, badge: 'NEW' },
+                    { title: 'The Quantfest', desc: 'Quantitative aptitude & logic center', href: '/quantfest', icon: <Calculator size={16} />, badge: 'NEW' },
+                    { title: 'ICPC Nexus', desc: 'The ultimate CP field manual', href: '/icpc', icon: <Trophy size={16} />, badge: 'ELITE' },
+                    { title: 'Hackathon Hub', desc: 'The global builders arena', href: '/hackathons', icon: <Zap size={16} />, badge: 'HOT' },
+                    { title: 'Code Vault', desc: 'Auto GitHub sync for LeetCode/CF', href: '/code-vault', icon: <Terminal size={16} />, badge: 'NEW' },
                 ]
             }
         ]

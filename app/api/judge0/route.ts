@@ -8,6 +8,9 @@ const LANGUAGE_IDS: Record<string, number> = {
     java: 62,
     csharp: 51,
     ruby: 72,
+    go: 60,
+    rust: 73,
+    typescript: 74,
 };
 
 export async function POST(req: NextRequest) {

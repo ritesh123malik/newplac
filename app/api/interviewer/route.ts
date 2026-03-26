@@ -33,6 +33,27 @@ export async function POST(req: NextRequest) {
             return NextResponse.json(result);
         }
 
+        // ── GET SESSION INFO ────────────────────────────────
+        if (action === 'get_session') {
+            const { sessionId } = body;
+            const { data: session, error: sError } = await supabase
+                .from('interviewer_sessions')
+                .select('*, interviewer_responses(*)')
+                .eq('id', sessionId)
+                .single();
+
+            if (sError) throw sError;
+
+            // Get the first question if it's a new session
+            const firstQuestion = session.interviewer_responses?.[0]?.question_text || 'Welcome! Let us begin.';
+            
+            return NextResponse.json({
+                type: session.type,
+                question: firstQuestion,
+                status: session.status
+            });
+        }
+
         // ── SUBMIT RESPONSE (text) ──────────────────────────
         if (action === 'respond') {
             const { sessionId, questionText, answerText, interviewType, codeSnippet, codeLanguage, audioDurationSeconds, stream = false } = body;

@@ -18,7 +18,8 @@ import {
     Cpu,
     Database,
     Globe,
-    AlertCircle
+    AlertCircle,
+    Clock
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase/client';
@@ -216,6 +217,38 @@ export default function StrategicPracticeVault() {
             const errorMsg = error.message || 'Failed to generate question set.';
             toast.error(`Neural Link Error: ${errorMsg}`);
             setView('config');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleStartTimed = async () => {
+        setLoading(true);
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            const res = await fetch('/api/practice/timed', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session?.access_token}`
+                },
+                body: JSON.stringify({
+                    topicId: currentTopicKey,
+                    difficulty: selectedDiff,
+                    duration: 60
+                })
+            });
+            const data = await res.json();
+            if (data.attemptId) { // Check for attemptId in the response
+                window.location.href = `/oa-simulator/${data.attemptId}`;
+            } else if (data.attempt?.id) {
+                window.location.href = `/oa-simulator/${data.attempt.id}`;
+            } else {
+                toast.error(data.error || 'Failed to start timed test');
+            }
+        } catch (e: any) {
+            console.error(e);
+            toast.error(e.message || 'Failed to initialize timed session');
         } finally {
             setLoading(false);
         }
@@ -422,15 +455,26 @@ export default function StrategicPracticeVault() {
                                     </div>
                                 </div>
 
-                                <button
-                                    onClick={generateQuestions}
-                                    disabled={loading}
-                                    className="group relative w-full flex items-center justify-center gap-3 px-8 py-5 bg-gradient-to-br from-[#6c63ff] to-[#9b59b6] rounded-2xl text-white font-syne font-extrabold text-[14px] tracking-tight uppercase hover:translate-y-[-2px] hover:shadow-[0_12px_40px_rgba(108,99,255,0.4)] transition-all active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden shadow-2xl"
-                                >
-                                    <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    <Zap size={18} fill="currentColor" />
-                                    <span>Sync with Intelligence Vault</span>
-                                </button>
+                                <div className="grid sm:grid-cols-2 gap-4">
+                                    <button
+                                        onClick={generateQuestions}
+                                        disabled={loading}
+                                        className="group relative flex items-center justify-center gap-3 px-8 py-5 bg-gradient-to-br from-[#6c63ff] to-[#9b59b6] rounded-2xl text-white font-syne font-extrabold text-[12px] tracking-tight uppercase hover:translate-y-[-2px] hover:shadow-[0_12px_40px_rgba(108,99,255,0.4)] transition-all active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden shadow-2xl"
+                                    >
+                                        <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                        <Zap size={16} fill="currentColor" />
+                                        <span>Practice Questions</span>
+                                    </button>
+
+                                    <button
+                                        onClick={handleStartTimed}
+                                        disabled={loading}
+                                        className="group relative flex items-center justify-center gap-3 px-8 py-5 bg-[#111118] border border-[#2a2a3a] rounded-2xl text-[#6c63ff] font-syne font-extrabold text-[12px] tracking-tight uppercase hover:translate-y-[-2px] hover:border-[#6c63ff] transition-all active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+                                    >
+                                        <Clock size={16} />
+                                        <span>Start Timed Exam</span>
+                                    </button>
+                                </div>
                             </motion.div>
                         )}
 

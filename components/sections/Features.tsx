@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Sparkles, Calculator, Flame, Building2, MessagesSquare, Trophy, ArrowUpRight } from 'lucide-react';
+import { Sparkles, Calculator, Flame, Building2, MessagesSquare, Trophy, ArrowUpRight, Terminal } from 'lucide-react';
 
 const FEATURES = [
     {
@@ -56,21 +56,22 @@ const FEATURES = [
         color: 'brand-primary'
     },
     {
-        title: 'Question Sheets',
-        desc: 'Curated SDE sheets for targeted platform mastery.',
-        icon: <Building2 className="text-brand-tertiary" size={24} />,
-        href: '/sheets',
+        title: 'The Codefest',
+        desc: 'Full-spectrum competitive programming and DSA mastery hub for elite placements.',
+        icon: <Terminal className="text-brand-primary" size={24} />,
+        href: '/codefest',
         span: 'col-span-1',
-        color: 'brand-tertiary',
-        badge: 'NEW'
+        color: 'brand-primary',
+        badge: 'ELITE'
     },
     {
-        title: 'Leaderboard',
-        desc: 'See where you stand among your peers in LNMIIT.',
-        icon: <Trophy className="text-brand-warning" size={24} />,
-        href: '/leaderboard',
+        title: 'The Quantfest',
+        desc: 'Advanced quantitative aptitude, logic, and probability for finance and tech roles.',
+        icon: <Calculator className="text-brand-success" size={24} />,
+        href: '/quantfest',
         span: 'col-span-1',
-        color: 'brand-warning'
+        color: 'brand-success',
+        badge: 'NEW'
     }
 ];
 

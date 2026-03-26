@@ -232,23 +232,25 @@ export default function InterviewRoom() {
     // Initial Fetch: Start session (if sessionID exists but no question)
     useEffect(() => {
         const init = async () => {
+            if (!sessionId) return;
             setIsLoading(true);
             try {
-                // Fetch session info from Supabase to get interviewType
+                // Fetch real session info and the first dynamic question
                 const res = await fetch(`/api/interviewer`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'start_info', sessionId }) // We'll need to handle this or just fetch from generic session table
+                    body: JSON.stringify({ action: 'get_session', sessionId })
                 });
-                // Since 'start_info' isn't implemented yet, let's assume we can get it from the URL or state
-                // For now, let's default to DSA if not found
-                const type = 'DSA'; // Mocking discovery
-                setInterviewType(type);
-                setShowEditor(type === 'DSA' || type === 'System Design');
+                const data = await res.json();
+                
+                if (data.error) throw new Error(data.error);
 
-                setQuestion("Great! I'm your interviewer. Let's begin. Can you explain your understanding of the problem space you're most comfortable with?");
-            } catch (err) {
+                setInterviewType(data.type);
+                setShowEditor(data.type === 'DSA' || data.type === 'System Design');
+                setQuestion(data.question);
+            } catch (err: any) {
                 console.error("Init failed", err);
+                setError("Failed to load interview session. " + err.message);
             }
             setIsLoading(false);
         };
